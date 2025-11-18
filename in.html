@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Content Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .content-type-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .content-type {
+            padding: 12px 20px;
+            background-color: #f0f2f5;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .content-type.active {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+        }
+        
+        .content-type:hover:not(.active) {
+            background-color: #e0e5eb;
+        }
+        
+        .form-container {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 2px rgba(106, 17, 203, 0.2);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(37, 117, 252, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 117, 252, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn:disabled {
+            background: #b0b0b0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-container {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+            text-align: left;
+        }
+        
+        .result-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #333;
+            white-space: pre-line;
+        }
+        
+        .loading {
+            display: none;
+            color: #6c757d;
+            font-style: italic;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(106, 17, 203, 0.2);
+            border-radius: 50%;
+            border-top-color: #6a11cb;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .error {
+            color: #e74c3c;
+            margin-top: 15px;
+            display: none;
+            background-color: #ffeaea;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .examples {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #666;
+            text-align: left;
+        }
+        
+        .examples ul {
+            padding-left: 20px;
+            margin-top: 5px;
+        }
+        
+        .examples li {
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .content-type {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-robot"></i> AI Content Generator</h1>
+        <p class="subtitle">Generate jokes, poems, recipes, quotes, travel destinations, and baby names with AI</p>
+        
+        <div class="content-type-selector">
+            <div class="content-type active" data-type="joke">
+                <i class="fas fa-laugh"></i> Joke
+            </div>
+            <div class="content-type" data-type="poem">
+                <i class="fas fa-pen-fancy"></i> Poem
+            </div>
+            <div class="content-type" data-type="recipe">
+                <i class="fas fa-utensils"></i> Recipe
+            </div>
+            <div class="content-type" data-type="quote">
+                <i class="fas fa-quote-left"></i> Quote
+            </div>
+            <div class="content-type" data-type="travel">
+                <i class="fas fa-map-marked-alt"></i> Travel
+            </div>
+            <div class="content-type" data-type="baby-name">
+                <i class="fas fa-baby"></i> Baby Name
+            </div>
+        </div>
+        
+        <div class="form-container">
+            <div class="form-group">
+                <label for="user-instructions">Your Instructions:</label>
+                <textarea id="user-instructions" placeholder="Tell the AI what you want to generate..."></textarea>
+            </div>
+            
+            <button id="generate-btn" class="btn">
+                <i class="fas fa-magic"></i> Generate Content
+            </button>
+            
+            <div class="examples">
+                <p><strong>Examples:</strong></p>
+                <ul>
+                    <li>Joke: "Tell me a joke about cats and computers"</li>
+                    <li>Poem: "Write a short poem about autumn"</li>
+                    <li>Recipe: "Give me a quick pasta recipe"</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="result-container">
+            <p id="result-text" class="result-text">Your AI-generated content will appear here...</p>
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>AI is generating your content...</p>
+            </div>
+        </div>
+        
+        <p id="error" class="error"></p>
+        
+        <p class="footer">Powered by AI • Made with ❤️</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const contentTypes = document.querySelectorAll('.content-type');
+            const userInstructions = document.getElementById('user-instructions');
+            const generateBtn = document.getElementById('generate-btn');
+            const resultText = document.getElementById('result-text');
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            
+            let selectedType = 'joke';
+            
+            // Set up content type selection
+            contentTypes.forEach(type => {
+                type.addEventListener('click', function() {
+                    contentTypes.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedType = this.getAttribute('data-type');
+                    
+                    // Update placeholder text based on selection
+                    updatePlaceholder();
+                });
+            });
+            
+            function updatePlaceholder() {
+                const placeholders = {
+                    joke: "Tell me a joke about...",
+                    poem: "Write a poem about...",
+                    recipe: "Give me a recipe for...",
+                    quote: "Generate a quote about...",
+                    travel: "Suggest a travel destination for...",
+                    "baby-name": "Suggest baby names for..."
+                };
+                
+                userInstructions.placeholder = placeholders[selectedType] || "Tell the AI what you want to generate...";
+            }
+            
+            // Initialize placeholder
+            updatePlaceholder();
+            
+            // Function to generate content
+            function generateContent() {
+                const instructions = userInstructions.value.trim();
+                
+                if (!instructions) {
+                    error.textContent = "Please provide some instructions for the AI.";
+                    error.style.display = 'block';
+                    return;
+                }
+                
+                // Show loading state
+                resultText.style.display = 'none';
+                loading.style.display = 'flex';
+                generateBtn.disabled = true;
+                error.style.display = 'none';
+                
+                // Simulate API call delay
+                setTimeout(() => {
+                    // 85% chance of success, 15% chance of error (to demonstrate error handling)
+                    const isSuccess = Math.random() > 0.15;
+                    
+                    if (isSuccess) {
+                        // Generate content based on type and instructions
+                        const content = generateAIContent(selectedType, instructions);
+                        resultText.textContent = content;
+                    } else {
+                        // Simulate API error
+                        error.textContent = "Oops! The AI is experiencing high demand. Please try again in a moment.";
+                        error.style.display = 'block';
+                        resultText.textContent = "Unable to generate content at this time. Please try again.";
+                    }
+                    
+                    // Hide loading and show result
+                    loading.style.display = 'none';
+                    resultText.style.display = 'block';
+                    generateBtn.disabled = false;
+                }, 2000); // Simulate network delay
+            }
+            
+            // Function to generate AI content based on type and instructions
+            function generateAIContent(type, instructions) {
+                // In a real implementation, this would be an actual API call
+                // For this demo, we'll simulate AI-generated content
+                
+                const contentGenerators = {
+                    joke: generateJoke,
+                    poem: generatePoem,
+                    recipe: generateRecipe,
+                    quote: generateQuote,
+                    travel: generateTravel,
+                    "baby-name": generateBabyNames
+                };
+                
+                return contentGenerators[type](instructions);
+            }
+            
+            // Content generation functions
+            function generateJoke(instructions) {
+                const jokes = [
+                    "Why don't scientists trust atoms? Because they make up everything!",
+                    "Why did the scarecrow win an award? He was outstanding in his field!",
+                    "Why don't eggs tell jokes? They'd crack each other up!",
+                    "What do you call a fake noodle? An impasta!",
+                    "Why did the math book look so sad? Because it had too many problems!",
+                    "What do you call a bear with no teeth? A gummy bear!",
+                    "Why couldn't the bicycle stand up by itself? It was two tired!",
+                    "What do you call a sleeping bull? A bulldozer!",
+                    "Why are ghosts bad at lying? Because you can see right through them!",
+                    "What's a vampire's favorite fruit? A blood orange!"
+                ];
+                
+                const aiJokes = [
+                    "Why did the AI go to therapy? It had too many neural issues!",
+                    "What's an AI's favorite type of music? Al-gorithms!",
+                    "Why was the computer cold? It left its Windows open!",
+                    "How does an AI organize a party? It sends out byte-vites!",
+                    "Why did the robot go on a diet? It had too many megabytes!"
+                ];
+                
+                const allJokes = [...jokes, ...aiJokes];
+                const randomJoke = allJokes[Math.floor(Math.random() * allJokes.length)];
+                
+                return `Based on your request: "${instructions}"\n\n${randomJoke}`;
+            }
+            
+            function generatePoem(instructions) {
+                const poems = [
+                    "The leaves are turning gold and red,\nA carpet on the ground.\nThe air is crisp, the sky is clear,\nSuch beauty can be found.",
+                    
+                    "Upon a hill, a lonely tree,\nIts branches reaching high.\nIt whispers secrets to the wind,\nBeneath the autumn sky.",
+                    
+                    "The ocean waves crash on the shore,\nA rhythmic, constant sound.\nThe seagulls cry, the salt air bites,\nWhere peace and joy are found.",
+                    
+                    "In winter's grasp, the world is still,\nA blanket soft and white.\nThe trees stand bare against the sky,\nIn pale and fading light."
+                ];
+                
+                const randomPoem = poems[Math.floor(Math.random() * poems.length)];
+                return `Based on your request: "${instructions}"\n\n${randomPoem}`;
+            }
+            
+            function generateRecipe(instructions) {
+                const recipes = [
+                    "Quick Pasta Recipe:\n\nIngredients:\n- 8 oz pasta\n- 2 tbsp olive oil\n- 2 cloves garlic, minced\n- 1 can diced tomatoes\n- Fresh basil\n- Salt and pepper to taste\n\nInstructions:\n1. Cook pasta according to package directions.\n2. Heat olive oil in a pan, add garlic and cook until fragrant.\n3. Add tomatoes and simmer for 10 minutes.\n4. Toss with cooked pasta and garnish with fresh basil.",
+                    
+                    "Simple Salad Recipe:\n\nIngredients:\n- Mixed greens\n- Cherry tomatoes\n- Cucumber\n- Red onion\n- Olive oil and vinegar\n\nInstructions:\n1. Wash and chop all vegetables.\n2. Combine in a large bowl.\n3. Drizzle with olive oil and vinegar.\n4. Toss gently and serve immediately.",
+                    
+                    "Easy Stir Fry Recipe:\n\nIngredients:\n- 1 lb chicken or tofu, cubed\n- 2 cups mixed vegetables\n- 3 tbsp soy sauce\n- 1 tbsp ginger, minced\n- 2 cloves garlic, minced\n\nInstructions:\n1. Heat oil in a wok or large pan.\n2. Add protein and cook until done.\n3. Add vegetables and stir fry until crisp-tender.\n4. Add soy sauce, ginger, and garlic.\n5. Cook for 2 more minutes and serve over rice."
+                ];
+                
+                const randomRecipe = recipes[Math.floor(Math.random() * recipes.length)];
+                return `Based on your request: "${instructions}"\n\n${randomRecipe}`;
+            }
+            
+            function generateQuote(instructions) {
+                const quotes = [
+                    "The only way to do great work is to love what you do. - Steve Jobs",
+                    "Innovation distinguishes between a leader and a follower. - Steve Jobs",
+                    "Your time is limited, so don't waste it living someone else's life. - Steve Jobs",
+                    "The future belongs to those who believe in the beauty of their dreams. - Eleanor Roosevelt",
+                    "The way to get started is to quit talking and begin doing. - Walt Disney",
+                    "Life is what happens to you while you're busy making other plans. - John Lennon",
+                    "The only impossible journey is the one you never begin. - Tony Robbins",
+                    "It does not matter how slowly you go as long as you do not stop. - Confucius",
+                    "Everything you've ever wanted is on the other side of fear. - George Addair",
+                    "Success is not final, failure is not fatal: it is the courage to continue that counts. - Winston Churchill"
+                ];
+                
+                const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+                return `Based on your request: "${instructions}"\n\n${randomQuote}`;
+            }
+            
+            function generateTravel(instructions) {
+                const destinations = [
+                    "Bali, Indonesia - Known for its forested volcanic mountains, iconic rice paddies, beaches and coral reefs.",
+                    "Paris, France - The City of Light, famous for its art, fashion, gastronomy and culture.",
+                    "Kyoto, Japan - Famous for its numerous classical Buddhist temples, gardens, imperial palaces, and traditional wooden houses.",
+                    "Santorini, Greece - Known for its dramatic views, stunning sunsets, white-washed houses, and beautiful beaches.",
+                    "New York City, USA - The city that never sleeps, with iconic landmarks, world-class museums, and diverse neighborhoods.",
+                    "Swiss Alps - Breathtaking mountain scenery, charming villages, and excellent hiking and skiing opportunities.",
+                    "Rome, Italy - The Eternal City, home to ancient ruins, magnificent art, and delicious cuisine.",
+                    "Banff National Park, Canada - Pristine wilderness with turquoise lakes, soaring mountains, and abundant wildlife."
+                ];
+                
+                const randomDestination = destinations[Math.floor(Math.random() * destinations.length)];
+                return `Based on your request: "${instructions}"\n\nI recommend: ${randomDestination}`;
+            }
+            
+            function generateBabyNames(instructions) {
+                const nameLists = {
+                    boy: ["Liam", "Noah", "Oliver", "Elijah", "James", "William", "Benjamin", "Lucas", "Henry", "Alexander"],
+                    girl: ["Emma", "Olivia", "Ava", "Isabella", "Sophia", "Charlotte", "Mia", "Amelia", "Harper", "Evelyn"],
+                    unisex: ["Riley", "Jordan", "Avery", "Peyton", "Quinn", "Blake", "Rowan", "Charlie", "Emerson", "Finley"]
+                };
+                
+                const randomList = Object.keys(nameLists)[Math.floor(Math.random() * Object.keys(nameLists).length)];
+                const names = nameLists[randomList].slice(0, 5).join(", ");
+                
+                return `Based on your request: "${instructions}"\n\nSuggested names: ${names}`;
+            }
+            
+            // Add event listener to the button
+            generateBtn.addEventListener('click', generateContent);
+            
+            // Allow pressing Enter to generate content
+            userInstructions.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    generateContent();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
